@@ -39,6 +39,9 @@ The face model runs twice a second. Only a URL, title and timestamp are stored (
 
 ## How it works
 
+![wave pipeline drawn as a sea voyage: content.js → background.js → camera.js → engine.js → Video](docs/pipeline.svg)
+
+
 - `content.js` reports when the page's main video plays or pauses, and applies actions to it.
 - `background.js` starts a hidden camera page only while a video is playing (or was paused less than 2 minutes ago, so a palm can resume it). Chrome's camera indicator is on whenever it runs.
 - `camera.js` reads frames and runs the gesture model. Frames are read as a stream because timers in hidden pages get throttled.
