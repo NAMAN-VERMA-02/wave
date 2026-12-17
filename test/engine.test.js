@@ -109,3 +109,24 @@ test('pinch suppresses gestures; bookmark gesture fires', () => {
   assert.deepStrictEqual(f, []);
   assert.deepStrictEqual(run(W.create(), 'ILoveYou', 0, 2000), ['bookmark']);
 });
+
+// ---- timing sliders ----
+test('a longer hold from settings delays the fire', () => {
+  assert.deepStrictEqual(run(W.create(undefined, undefined, { holdMs: 1500 }), 'Open_Palm', 0, 1400), []);
+  assert.deepStrictEqual(run(W.create(undefined, undefined, { holdMs: 1500 }), 'Open_Palm', 0, 1600), ['toggle']);
+});
+test('a lower confidence setting accepts weaker gestures', () => {
+  assert.deepStrictEqual(run(W.create(undefined, undefined, { minScore: 0.4 }), 'Open_Palm', 0, 2000, 0.45), ['toggle']);
+});
+test('shake tolerance keeps the hold through a 300 ms dropout', () => {
+  const go = (f) => { const e = W.create(undefined, undefined, f); return [...run(e, 'Victory', 0, 300), ...run(e, null, 300, 600), ...run(e, 'Victory', 600, 800)]; };
+  assert.deepStrictEqual(go({}), []);
+  assert.deepStrictEqual(go({ gapMs: 400 }), ['seek10']);
+});
+test('settings read live, so a slider change applies without restarting', () => {
+  let f = { holdMs: 2000 };
+  const e = W.create(undefined, undefined, () => f);
+  assert.deepStrictEqual(run(e, 'Open_Palm', 0, 600), []);
+  f = { holdMs: 300 };
+  assert.deepStrictEqual(run(e, 'Open_Palm', 600, 900), ['toggle']);
+});

@@ -30,6 +30,16 @@ Hold a gesture for half a second.
 
 The face model runs twice a second. Only a URL, title and timestamp are stored (sleep catch, bookmarks). No face data or image is kept.
 
+## Timing (settings page)
+
+If gestures fire by accident, or a pose is hard to hold, tune these. Changes apply straight away.
+
+| Slider | Range | Default |
+|---|---|---|
+| Hold a gesture for | 0.3–2 s | 0.5 s |
+| Required confidence | 40–90% | 60% |
+| Shake tolerance (how long a pose can drop out, e.g. a tremor, without restarting the hold) | 100–800 ms | 200 ms |
+
 ## Install (unpacked)
 
 1. `git clone https://github.com/NAMAN-VERMA-02/wave`

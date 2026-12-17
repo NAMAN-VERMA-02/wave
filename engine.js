@@ -14,7 +14,9 @@ var WaveEngine = (function () {
   };
   const CFG = { holdMs: 500, repeatMs: 400, cooldownMs: 1000, minScore: 0.6, gapMs: 200, idleFps: 2, activeFps: 15, activeForMs: 5000,
     pinchDist: 0.05, scrubSeconds: 120, sleepMs: 60000, roommateMs: 1000, captionMs: 5000, eyesClosed: 0.6, captionOn: 0.6, captionOff: 0.75 };
-  const FEATURES = { away: true, awayMs: 3000, sleep: true, roommate: false, captions: false, baseline: null, scrub: true };
+  const FEATURES = { away: true, awayMs: 3000, sleep: true, roommate: false, captions: false, baseline: null, scrub: true,
+    // User timing overrides (options page sliders); null means use CFG.
+    holdMs: null, minScore: null, gapMs: null };
 
   function create(map = DEFAULT_MAP, cfg = CFG, getF = FEATURES) {
     const feat = () => ({ ...FEATURES, ...(typeof getF === 'function' ? getF() : getF) });
@@ -67,24 +69,25 @@ var WaveEngine = (function () {
     function step(obs) {
       const { t, gesture, score } = obs;
       const o = feat(), out = [];
+      const holdMs = o.holdMs ?? cfg.holdMs, minScore = o.minScore ?? cfg.minScore, gapMs = o.gapMs ?? cfg.gapMs;
       if (gesture || obs.pinch) handAt = t;
       if (obs.face) faceRules(t, obs.face, o, out);
       if (o.scrub) scrub(t, obs, out);
 
-      const g = t >= quietUntil && gesture && score >= cfg.minScore && map[gesture] ? gesture : null;
+      const g = t >= quietUntil && gesture && score >= minScore && map[gesture] ? gesture : null;
       if (t < quietUntil) cur = null;
       if (g) {
         // A gap shorter than gapMs (a flickering frame) does not restart the hold.
-        if (g !== cur || t - lastSeen > cfg.gapMs) { cur = g; since = t; firedAt = -Infinity; }
+        if (g !== cur || t - lastSeen > gapMs) { cur = g; since = t; firedAt = -Infinity; }
         lastSeen = t;
         const a = map[g];
-        const held = t - since >= cfg.holdMs;
+        const held = t - since >= holdMs;
         const first = firedAt === -Infinity;
         const again = a.repeat && t - firedAt >= cfg.repeatMs;
         if (held && (first ? t - lastAnyFire >= cfg.cooldownMs || a.repeat : again)) {
           out.push(a); firedAt = t; lastAnyFire = t;
         }
-      } else if (t - lastSeen > cfg.gapMs) {
+      } else if (t - lastSeen > gapMs) {
         cur = null;
       }
       // Battery-smart: slow polling until a hand has been seen recently.
